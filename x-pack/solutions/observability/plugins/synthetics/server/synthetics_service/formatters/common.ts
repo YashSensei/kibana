@@ -26,13 +26,17 @@ export const PARAMS_KEYS_TO_SKIP = [
   // whole-object JSON-stringify substitution path which breaks on quotes/newlines.
   ConfigKey.KERBEROS,
   ConfigKey.NTLM,
+  ConfigKey.REQUEST_HEADERS_CHECK,
 ];
 
 /**
  * Keys skipped when scanning monitors for `${param}` references.
- * Unlike PARAMS_KEYS_TO_SKIP, Kerberos/NTLM stay so a credential-only param
- * still triggers private-location redeploy on param update.
+ * Unlike PARAMS_KEYS_TO_SKIP, Kerberos/NTLM and request headers stay so a
+ * credential-only param still triggers private-location redeploy on param update.
  */
 export const PARAMS_REFERENCE_SCAN_SKIP = PARAMS_KEYS_TO_SKIP.filter(
-  (key) => key !== ConfigKey.KERBEROS && key !== ConfigKey.NTLM
+  (key) =>
+    key !== ConfigKey.KERBEROS &&
+    key !== ConfigKey.NTLM &&
+    key !== ConfigKey.REQUEST_HEADERS_CHECK
 );
