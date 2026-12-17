@@ -10,13 +10,16 @@ export type ParsedVars = Array<
   | { content: { default: null | string; name: string }; type: 'var' }
 >;
 
-export function replaceVarsWithParams(vars: ParsedVars, params: Record<string, string>) {
+export function replaceVarsWithParams(vars: ParsedVars, params: Record<string, unknown>) {
   return vars
     .map((v) => {
       if (v.type === 'nonvar') {
         return v.content;
       }
-      return params[v.content.name]?.trim() || v.content.default || '${' + v.content.name + '}';
+      const paramValue = params[v.content.name];
+      const resolved =
+        paramValue === undefined || paramValue === null ? '' : String(paramValue).trim();
+      return resolved || v.content.default || '${' + v.content.name + '}';
     })
     .join('');
 }
