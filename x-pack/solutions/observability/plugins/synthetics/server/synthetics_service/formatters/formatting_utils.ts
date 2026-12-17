@@ -66,10 +66,11 @@ export const replaceStringWithParams = (
 };
 
 /**
- * Resolve `${params}` on each Kerberos/NTLM string field individually so
- * values with quotes/newlines stay valid when the object is later serialized.
- * Shared by public Heartbeat and private Fleet formatters; those keys are in
- * PARAMS_KEYS_TO_SKIP so the whole-object JSON-stringify path is not used.
+ * Resolve `${params}` on each Kerberos/NTLM string field and on each request
+ * header value individually so values with quotes/newlines stay valid when the
+ * object is later serialized. Shared by public Heartbeat and private Fleet
+ * formatters; those keys are in PARAMS_KEYS_TO_SKIP so the whole-object
+ * JSON-stringify path is not used.
  */
 export const resolveHttpAuthParams = <T extends Partial<MonitorFields>>(
   config: T,
@@ -99,6 +100,10 @@ export const resolveHttpAuthParams = <T extends Partial<MonitorFields>>(
   const ntlm = next[ConfigKey.NTLM];
   if (ntlm?.enabled) {
     next[ConfigKey.NTLM] = resolveAuthObject(ntlm);
+  }
+  const requestHeaders = next[ConfigKey.REQUEST_HEADERS_CHECK];
+  if (requestHeaders && typeof requestHeaders === 'object') {
+    next[ConfigKey.REQUEST_HEADERS_CHECK] = resolveAuthObject(requestHeaders);
   }
   return next;
 };
